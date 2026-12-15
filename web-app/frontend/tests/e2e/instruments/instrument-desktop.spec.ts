@@ -221,10 +221,19 @@ test.describe('Delete Instrument - Desktop', () => {
       // Step 4: Verify redirect to instruments list
       await expect(page).toHaveURL('/instruments/');
 
-      // Step 5: Search for instrument - should not exist
-      await instrumentListPage.search(TEST_PATTERNS.deleteName(timestamp));
-      const count = await instrumentListPage.getInstrumentCount();
-      expect(count).toBe(0);
+      // Step 5: The deleted instrument's page no longer exists
+      const response = await page.goto(`/instrument/${match![0]}/`);
+      expect(response?.status()).toBe(404);
+
+      // Step 6: Search no longer lists it. Search matches any word, so other
+      // instruments can still appear; only this instrument must be absent.
+      const deletedName = TEST_PATTERNS.deleteName(timestamp);
+      await page.goto(`/instruments/?query=${encodeURIComponent(deletedName)}`);
+      await expect(
+        instrumentListPage
+          .getInstrumentCards()
+          .filter({ hasText: deletedName }),
+      ).toHaveCount(0);
     },
   );
 

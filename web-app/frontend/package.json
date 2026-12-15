@@ -30,7 +30,7 @@
     "masonry-layout": "^4.2.2"
   },
   "devDependencies": {
-    "@playwright/test": "^1.56.0",
+    "@playwright/test": "^1.66.0",
     "@types/bootstrap": "^5.2.10",
     "@types/imagesloaded": "^4.1.6",
     "@types/masonry-layout": "^4.2.8",

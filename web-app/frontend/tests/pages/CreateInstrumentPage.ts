@@ -88,9 +88,10 @@ export class CreateInstrumentPage extends BasePage {
     nameData: InstrumentData['names'][0],
   ): Promise<void> {
     const row = this.getNameRows().nth(index);
-    await row.locator('input[list="languages-list"]').fill(nameData.language);
-    await row.locator('input[name="name"]').fill(nameData.name);
-    await row.locator('input[name="source"]').fill(nameData.source);
+    // Same wrapper classes NameRowManager.collectNameEntries() reads from
+    await row.locator('.language-input input').fill(nameData.language);
+    await row.locator('.name-input input').fill(nameData.name);
+    await row.locator('.source-input input').fill(nameData.source);
   }
 
   /**

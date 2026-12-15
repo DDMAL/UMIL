@@ -1,6 +1,6 @@
 import { test, expect } from '../../fixtures/pages';
 import { test as authTest } from '../../fixtures/auth';
-import { TEST_INSTRUMENT } from '../../constants/testData';
+import { TEST_INSTRUMENT, TEST_PATTERNS } from '../../constants/testData';
 
 test.describe('Add Name - Mobile', () => {
   authTest(
@@ -70,12 +70,27 @@ test.describe('Add Name - Mobile', () => {
 test.describe('Delete Name - Mobile', () => {
   authTest(
     'should delete name from instrument',
-    async ({ instrumentDetailPage }) => {
-      // First add a name we can safely delete
+    async ({ createInstrumentPage, instrumentDetailPage, page }) => {
+      // Use a throwaway instrument with only an English name, so the German
+      // name we add becomes that language's label (deletable, owned by the
+      // test user) and no Wikidata fixture names are ever touched.
       const timestamp = Date.now();
-      const testName = `Test Delete ${timestamp}`;
+      const testName = TEST_PATTERNS.deleteName(timestamp);
 
-      await instrumentDetailPage.goto(TEST_INSTRUMENT);
+      await createInstrumentPage.goto();
+      await createInstrumentPage.createInstrument({
+        instrumentSource: TEST_PATTERNS.instrumentSource(timestamp),
+        hbsClass: '321.322',
+        names: [
+          {
+            language: 'en',
+            name: TEST_PATTERNS.englishName(timestamp),
+            source: 'Test',
+          },
+        ],
+      });
+      await page.waitForURL(/\/instrument\/UMIL-\d+\//);
+
       await instrumentDetailPage.addName('de', testName);
       await expect(
         instrumentDetailPage.hasName('German', testName),
