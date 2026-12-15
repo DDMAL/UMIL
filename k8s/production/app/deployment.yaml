@@ -15,9 +15,13 @@ spec:
     spec:
       imagePullSecrets:
         - name: ghcr-pull-secret
+      # Images are pinned to an immutable commit-SHA tag. The release workflow
+      # (.github/workflows/build-push-deploy.yml, deploy-production) sets the live
+      # SHA with `kubectl set image`; keep these in sync with the latest release
+      # so a `kubectl apply` of this file doesn't change what prod runs.
       initContainers:
         - name: collectstatic
-          image: ghcr.io/ddmal/umil-app:develop-latest
+          image: ghcr.io/ddmal/umil-app:3a81d11cee755c14b7f5aa916968aae481d25ae8
           workingDir: /virtual-instrument-museum/vim-app
           command: ["python", "manage.py", "collectstatic", "--noinput"]
           envFrom:
@@ -30,8 +34,8 @@ spec:
               mountPath: /virtual-instrument-museum/static
       containers:
         - name: app
-          image: ghcr.io/ddmal/umil-app:develop-latest
-          imagePullPolicy: Always
+          image: ghcr.io/ddmal/umil-app:3a81d11cee755c14b7f5aa916968aae481d25ae8
+          imagePullPolicy: IfNotPresent
           workingDir: /virtual-instrument-museum/vim-app
           command: ["gunicorn", "-w", "2", "-b", "0:8001", "--access-logfile", "-", "VIM.wsgi"]
           ports:
@@ -67,8 +71,8 @@ spec:
               cpu: "1"
 
         - name: nginx
-          image: ghcr.io/ddmal/umil-nginx:develop-latest
-          imagePullPolicy: Always
+          image: ghcr.io/ddmal/umil-nginx:3a81d11cee755c14b7f5aa916968aae481d25ae8
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
           env:
@@ -78,7 +82,7 @@ spec:
                   name: umil-config
                   key: HOST_NAME
             - name: APP_HOST
-              value: "localhost"
+              value: "127.0.0.1"
           volumeMounts:
             - name: static-files
               mountPath: /virtual-instrument-museum/static

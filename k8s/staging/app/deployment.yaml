@@ -78,7 +78,7 @@ spec:
                   name: umil-config-staging
                   key: HOST_NAME
             - name: APP_HOST
-              value: "localhost"
+              value: "127.0.0.1"
           volumeMounts:
             - name: static-files
               mountPath: /virtual-instrument-museum/static
