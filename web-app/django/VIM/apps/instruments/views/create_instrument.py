@@ -4,6 +4,7 @@ import json
 import logging
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse_lazy
 from django.views.generic import TemplateView
 from django.views.decorators.http import require_http_methods
 from django.http import HttpRequest, JsonResponse
@@ -42,7 +43,7 @@ class CreateInstrumentView(LoginRequiredMixin, TemplateView):
     """
 
     template_name = "instruments/create.html"
-    login_url = "/login/"
+    login_url = reverse_lazy("main:login")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

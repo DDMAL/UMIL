@@ -261,6 +261,10 @@ RATELIMIT_VIEW = (
 
 # Instrument creation rate limits
 CREATE_INSTRUMENT_RATE = "10/h"  # 10 instruments per hour per authenticated user (TBD)
+if IS_TEST:
+    # The E2E suite creates more than 10 instruments as one test user across
+    # its browser projects; keep the limiter active but out of the way.
+    CREATE_INSTRUMENT_RATE = "1000/h"
 
 # MESSAGE TAGS - Map Django message levels to Bootstrap alert classes
 MESSAGE_TAGS = {
