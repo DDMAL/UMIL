@@ -4,6 +4,7 @@ import re
 from django.http import Http404
 from django.views.generic import DetailView
 from VIM.apps.instruments.models import Instrument, Language
+from VIM.apps.instruments.utils.language import get_language_or_default
 
 
 class InstrumentDetail(DetailView):
@@ -60,12 +61,9 @@ class InstrumentDetail(DetailView):
         context["label_aliases_dict"] = label_aliases_dict
 
         # Get the active language
+        # Falls back to the default language if the session holds an unknown label
         active_language_en = self.request.session.get("active_language_en", None)
-        context["active_language"] = (
-            Language.objects.get(en_label=active_language_en)
-            if active_language_en
-            else Language.objects.get(en_label="English")  # default in English
-        )
+        context["active_language"] = get_language_or_default(active_language_en)
 
         # Get the instrument label in the active language
         # Set label to the first instrument name added in the language if there is no "umil_label" set

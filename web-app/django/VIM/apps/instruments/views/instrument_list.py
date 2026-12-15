@@ -9,6 +9,7 @@ from django.views.generic import TemplateView
 
 from VIM.apps.instruments.models import Language
 from VIM.apps.instruments.utils.image_urls import resolve_image_url
+from VIM.apps.instruments.utils.language import get_language, get_language_or_default
 
 logger = logging.getLogger(__name__)
 
@@ -99,6 +100,14 @@ class InstrumentList(TemplateView):
             paginate_by = settings.DEFAULT_PAGE_SIZE
         return paginate_by
 
+    def get_page_number(self) -> int:
+        """Get the requested page number (1 if missing, invalid, or below 1)."""
+        try:
+            page_number = int(self.request.GET.get("page", 1))
+        except ValueError:
+            page_number = 1
+        return max(1, page_number)
+
     def get_active_language_en_label(self) -> str:
         """
         Returns the English label of the active language.
@@ -120,15 +129,25 @@ class InstrumentList(TemplateView):
         """
         Returns the active Language object.
 
+        Falls back to the default language if the requested label is unknown
+        (e.g. a truncated `?language=` value), and drops an unknown label from
+        the session so it doesn't stick to later requests.
+
         Returns:
             Language: The active Language object
         """
+        # Called more than once per request; resolve (and log) only once
+        if hasattr(self, "_active_language"):
+            return self._active_language
+
         language_en = self.get_active_language_en_label()
-        try:
-            return Language.objects.get(en_label=language_en)
-        except Language.DoesNotExist:
-            logger.error(f"Language not found: {language_en}")
-            raise
+        language = get_language(language_en)
+        if language is None:
+            if self.request.session.get("active_language_en") == language_en:
+                self.request.session.pop("active_language_en", None)
+            language = get_language_or_default(language_en)
+        self._active_language = language
+        return language
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -350,7 +369,7 @@ class InstrumentList(TemplateView):
     def _paginate_solr_results(self, page_size):
         """Handle Solr pagination for all query types (search, HBS filter, show all)."""
         language = self.get_active_language()
-        page_number = max(1, int(self.request.GET.get("page", 1)))
+        page_number = self.get_page_number()
         start = (page_number - 1) * page_size
 
         # Get Solr connection and query parameters with facets enabled
@@ -380,6 +399,7 @@ class InstrumentList(TemplateView):
 
     def get(self, request, *args, **kwargs):
         language_en = request.GET.get("language", None)
-        if language_en:
+        # Only remember languages that exist, so a bad link can't poison the session
+        if language_en and get_language(language_en) is not None:
             request.session["active_language_en"] = language_en
         return super().get(request, *args, **kwargs)
