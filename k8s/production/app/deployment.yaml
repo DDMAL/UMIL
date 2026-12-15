@@ -21,7 +21,7 @@ spec:
       # so a `kubectl apply` of this file doesn't change what prod runs.
       initContainers:
         - name: collectstatic
-          image: ghcr.io/ddmal/umil-app:3a81d11cee755c14b7f5aa916968aae481d25ae8
+          image: ghcr.io/ddmal/umil-app:34b6316bfedf445e8b56d7d9f5035ffdc87c1bd6
           workingDir: /virtual-instrument-museum/vim-app
           command: ["python", "manage.py", "collectstatic", "--noinput"]
           envFrom:
@@ -36,7 +36,7 @@ spec:
         # wiped core). Skips when Solr already has documents; never blocks
         # startup if Solr is unreachable.
         - name: solr-index
-          image: ghcr.io/ddmal/umil-app:3a81d11cee755c14b7f5aa916968aae481d25ae8
+          image: ghcr.io/ddmal/umil-app:34b6316bfedf445e8b56d7d9f5035ffdc87c1bd6
           workingDir: /virtual-instrument-museum/vim-app
           command: ["python", "manage.py", "index_data", "--if-empty", "--wait", "120"]
           envFrom:
@@ -46,7 +46,7 @@ spec:
                 name: umil-secret
       containers:
         - name: app
-          image: ghcr.io/ddmal/umil-app:3a81d11cee755c14b7f5aa916968aae481d25ae8
+          image: ghcr.io/ddmal/umil-app:34b6316bfedf445e8b56d7d9f5035ffdc87c1bd6
           imagePullPolicy: IfNotPresent
           workingDir: /virtual-instrument-museum/vim-app
           command: ["gunicorn", "-w", "2", "-b", "0:8001", "--access-logfile", "-", "VIM.wsgi"]
@@ -83,7 +83,7 @@ spec:
               cpu: "1"
 
         - name: nginx
-          image: ghcr.io/ddmal/umil-nginx:3a81d11cee755c14b7f5aa916968aae481d25ae8
+          image: ghcr.io/ddmal/umil-nginx:34b6316bfedf445e8b56d7d9f5035ffdc87c1bd6
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
