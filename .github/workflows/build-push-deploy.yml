@@ -81,6 +81,7 @@ jobs:
         run: |
           kubectl set image deployment/umil-app-staging \
             collectstatic=ghcr.io/ddmal/umil-app:${{ github.sha }} \
+            solr-index=ghcr.io/ddmal/umil-app:${{ github.sha }} \
             app=ghcr.io/ddmal/umil-app:${{ github.sha }} \
             nginx=ghcr.io/ddmal/umil-nginx:${{ github.sha }} \
             -n umil
@@ -104,6 +105,7 @@ jobs:
         run: |
           kubectl set image deployment/umil-app \
             collectstatic=ghcr.io/ddmal/umil-app:${{ github.sha }} \
+            solr-index=ghcr.io/ddmal/umil-app:${{ github.sha }} \
             app=ghcr.io/ddmal/umil-app:${{ github.sha }} \
             nginx=ghcr.io/ddmal/umil-nginx:${{ github.sha }} \
             -n umil

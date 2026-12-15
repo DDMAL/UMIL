@@ -51,6 +51,11 @@ spec:
           env:
             - name: SOLR_SECURITY_MANAGER_ENABLED
               value: "false"
+            # Keep the index on the PVC (mounted at /var/solr/data). solrconfig.xml
+            # defaults dataDir to /var/solr, the container's ephemeral layer, so
+            # the index was lost on every pod restart.
+            - name: SOLR_OPTS
+              value: "-Dsolr.data.dir=/var/solr/data/virtual-instrument-museum/data"
           volumeMounts:
             - name: solr-data-staging
               mountPath: /var/solr/data

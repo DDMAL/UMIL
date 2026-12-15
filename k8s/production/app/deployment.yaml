@@ -32,6 +32,18 @@ spec:
           volumeMounts:
             - name: static-files
               mountPath: /virtual-instrument-museum/static
+        # Rebuild the Solr index from the DB when Solr is empty (new PVC,
+        # wiped core). Skips when Solr already has documents; never blocks
+        # startup if Solr is unreachable.
+        - name: solr-index
+          image: ghcr.io/ddmal/umil-app:3a81d11cee755c14b7f5aa916968aae481d25ae8
+          workingDir: /virtual-instrument-museum/vim-app
+          command: ["python", "manage.py", "index_data", "--if-empty", "--wait", "120"]
+          envFrom:
+            - configMapRef:
+                name: umil-config
+            - secretRef:
+                name: umil-secret
       containers:
         - name: app
           image: ghcr.io/ddmal/umil-app:3a81d11cee755c14b7f5aa916968aae481d25ae8
